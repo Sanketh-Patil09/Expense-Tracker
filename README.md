@@ -1,129 +1,92 @@
-# Full-Stack Expense Tracker
+# Lumina Finance - Expense Tracker
 
-A modern, SaaS-style personal finance tracker built with the MERN stack (MongoDB, Express, React, Node.js) and Tailwind CSS.
-
-## 🚀 Getting Started
-
-Follow these instructions to run the project locally.
-
-### Prerequisites
-- Node.js (v16+)
-- MongoDB Atlas account (or local MongoDB)
-
-### 1. Backend Setup
-
-1. Open a terminal and navigate to the `backend` folder:
-   ```bash
-   cd backend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env` file in the `backend/` directory based on the `.env.example`:
-   ```bash
-   touch .env
-   ```
-   Add the following variables to your `backend/.env`:
-   ```env
-   PORT=5000
-   MONGO_URI=your_mongodb_connection_string_here
-   JWT_SECRET=your_super_secret_jwt_key
-   ```
-
-4. Start the backend server:
-   ```bash
-   npm run dev
-   ```
-   *The server will run on http://localhost:5000*
-
-### 2. Frontend Setup
-
-1. Open a new terminal and navigate to the `frontend` folder:
-   ```bash
-   cd frontend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the frontend development server:
-   ```bash
-   npm run dev
-   ```
-   *The app will run on http://localhost:5173*
+Lumina Finance is a premium, full-stack personal finance application built using the MERN stack (MongoDB, Express, React, Node.js) and styled with Tailwind CSS v4. It features a highly aesthetic "glassmorphism" dark theme and provides users with powerful tools to track their financial health, visualize spending habits, and manage monthly budgets.
 
 ---
 
-## 📚 API Documentation
+## 🌟 Complete Functionality
 
-### Auth Routes (`/api/auth`)
-- `POST /register`: Register a new user. Body: `{ name, email, password }`
-- `POST /login`: Authenticate user and get JWT. Body: `{ email, password }`
+### 1. Dashboard & Analytics
+- **Dynamic Metrics**: Instantly calculates and displays Total Balance, Total Income, and Total Expenses based on the user's financial history.
+- **Visual Data**: Integrates `Recharts` to provide a Neon Pie Chart (breaking down expenses by category) and a Line Chart (tracking the Income vs. Expense trend over the last 6 months).
+- **AI Insights**: Automatically generates a localized insight string (e.g., "Warning: You are spending more than you earn this period") based on the current financial ratio.
 
-### Transaction Routes (`/api/transactions`) - *Requires Auth Token*
-- `GET /`: Get all transactions for the logged-in user.
-- `POST /`: Add a new transaction. Body: `{ type, amount, category, date, notes }`
-- `DELETE /:id`: Delete a specific transaction.
+### 2. Transaction Management
+- **Full CRUD Operations**: Users can add, view, and delete transactions.
+- **Categorization**: Transactions are classified as either 'Income' or 'Expense' and mapped to specific categories (e.g., Housing, Food, Entertainment).
+- **Filtering & Search**: Transactions can be searched by text (checking both `category` and `notes`) and filtered by type (All, Income Only, Expense Only).
+- **Mock Advanced AI Capabilities**: The transaction form includes placeholders for "Scan Receipt" and "Voice Input" which simulate extracting financial data from images/audio.
 
-### Budget Routes (`/api/budgets`) - *Requires Auth Token*
-- `GET /`: Get budgets (optional query `?month=YYYY-MM`).
-- `POST /`: Set/update a budget. Body: `{ category, limit, month }`
+### 3. Budget Planner
+- **Category Limits**: Users can set a strict numerical limit on specific expense categories for a given month.
+- **Progress Tracking**: The app calculates total expenses against the defined limit and renders a visual, color-coded progress bar (Emerald = Safe, Amber = Warning, Rose = Exceeded).
 
-### Dashboard Route (`/api/dashboard`) - *Requires Auth Token*
-- `GET /`: Get aggregated dashboard data including total balance, pie chart data, and line chart data.
-
----
-
-## 🌟 Features
-- JWT Authentication
-- Clean, responsive UI with Tailwind CSS
-- Data Visualization with Recharts
-- Budget tracking with progress bars
-- Search and filter transactions
-
-## 🧪 Dummy Data to test
-1. Register a new user from the frontend UI.
-2. Go to "Transactions" or use the "New Transaction" button.
-3. Add a few incomes (e.g., "Salary" $5000).
-4. Add a few expenses (e.g., "Housing" $1200, "Food" $400).
-5. Go to the "Budget" page and set a $500 limit for "Food".
-6. View the Dashboard to see your trends!
+### 4. Authentication
+- **Secure Access**: Built with JWT (JSON Web Tokens) to ensure routes and data are fully protected. Users can only fetch and modify their own financial data.
 
 ---
 
-## 🌍 Hosting & Production Deployment
+## 🗄️ Object Summary & Data Models
 
-The project is designed to be easily hosted on a single domain (e.g., via platforms like Render, Heroku, or DigitalOcean) where the Express backend serves the React frontend statically.
+Below is the structure of the core data objects that drive the application's business logic. *(Note: While currently configured to run on an in-memory mock database for demonstration, these structures perfectly mirror the Mongoose Schemas designed for MongoDB).*
 
-### Steps for Deployment
+### 1. User Object
+Handles authentication and data relationship mapping.
+```json
+{
+  "_id": "String (Unique UUID/ObjectId)",
+  "name": "String (User's full name)",
+  "email": "String (Unique email address)",
+  "password": "String (Hashed password in prod)",
+  "createdAt": "Timestamp",
+  "updatedAt": "Timestamp"
+}
+```
 
-1. **Build the Frontend:**
-   Navigate to the `frontend` directory and build the Vite app for production:
-   ```bash
-   cd frontend
-   npm install
-   npm run build
-   ```
-   *This creates a `dist` folder inside `frontend` containing the optimized static assets.*
+### 2. Transaction Object
+The core unit of financial data.
+```json
+{
+  "_id": "String (Unique UUID/ObjectId)",
+  "user": "String (Reference to User._id)",
+  "type": "Enum ['income', 'expense']",
+  "amount": "Number (Float, > 0)",
+  "category": "String (e.g., 'Food', 'Salary', 'Housing')",
+  "date": "String (ISO Date String format YYYY-MM-DD)",
+  "notes": "String (Optional description)",
+  "createdAt": "Timestamp"
+}
+```
 
-2. **Configure Environment Variables on your Host:**
-   Set the following environment variables in your hosting provider's dashboard:
-   - `NODE_ENV=production`
-   - `PORT=5000` (or whatever your host provides)
-   - `MONGO_URI=your_production_mongodb_connection_string`
-   - `JWT_SECRET=your_super_secret_production_key`
+### 3. Budget Object
+Tracks category-specific spending limits for a specific month.
+```json
+{
+  "_id": "String (Unique UUID/ObjectId)",
+  "user": "String (Reference to User._id)",
+  "category": "String (Matches an Expense category)",
+  "limit": "Number (The maximum amount allowed to be spent)",
+  "month": "String (Format 'YYYY-MM')",
+  "createdAt": "Timestamp"
+}
+```
 
-3. **Start the Production Server:**
-   Navigate to the `backend` directory, ensure dependencies are installed, and run:
-   ```bash
-   cd backend
-   npm install
-   node server.js
-   ```
-   
-*Note: Because `NODE_ENV` is set to `production`, the backend server automatically serves the frontend `dist` files and routes all unknown requests to `index.html`, making it function seamlessly as a Single Page Application on one domain!*
+---
+
+## 🏗️ System Architecture
+
+- **Frontend**: React.js (Vite), Tailwind CSS v4, Lucide React (Icons), Recharts (Data Visualization), Axios (HTTP Client).
+- **Backend**: Node.js, Express.js.
+- **Routing**: Follows strict RESTful API principles (`/api/auth`, `/api/transactions`, `/api/budgets`, `/api/dashboard`).
+- **Production Build**: Designed so the Express backend serves the statically compiled React `dist` folder, allowing both environments to run on a single port for easy deployment on platforms like Render.
+
+---
+
+## 🚀 Local Setup & Deployment
+
+1. **Install Dependencies**: 
+   Run `npm install` in the root folder (using the master `package.json`).
+2. **Build**: 
+   Run `npm run build` to compile the frontend and install backend dependencies.
+3. **Start**: 
+   Run `npm start` to spin up the production Node server.
