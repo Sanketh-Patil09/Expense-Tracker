@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Trash2, Search, Filter } from 'lucide-react';
+import { Trash2, Search, Filter, Receipt } from 'lucide-react';
 import api from '../services/api';
 
 const Transactions = () => {
